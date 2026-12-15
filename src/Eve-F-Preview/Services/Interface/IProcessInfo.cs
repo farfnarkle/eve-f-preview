@@ -7,7 +7,10 @@ namespace EveFPreview.Services
 		IntPtr Handle { get; }
 		string Title { get; }
 
-		/// <summary>True for a non-EVE program added on the Other apps page (Title is then its executable name).</summary>
+		/// <summary>Window title (or executable name for CycleApps) before any duplicate-instance suffix like " #2".</summary>
+		string BaseTitle { get; }
+
+		/// <summary>True for a non-EVE program added on the Other apps page (BaseTitle is then its executable name).</summary>
 		bool IsExternalApp { get; }
 	}
 }

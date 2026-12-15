@@ -446,7 +446,7 @@ namespace EveFPreview.Services
 		private bool IsInUnrestrictedCycle(IThumbnailView view)
 		{
 			return !view.IsExternalApp
-				|| (this._configuration.TryGetCycleApp(view.Title, out CycleApp app) && app.IncludeInDynamicCycle);
+				|| (this._configuration.TryGetCycleApp(view.BaseTitle, out CycleApp app) && app.IncludeInDynamicCycle);
 		}
 
 		private static List<KeyValuePair<IntPtr, IThumbnailView>> OrderThumbnailsForDynamicCycle(
@@ -1111,7 +1111,7 @@ namespace EveFPreview.Services
 					? perClientSize
 					: this._configuration.ThumbnailSize;
 
-				IThumbnailView view = this._thumbnailViewFactory.Create(process.Handle, process.Title, initialSize, process.IsExternalApp);
+				IThumbnailView view = this._thumbnailViewFactory.Create(process.Handle, process.Title, initialSize, process.IsExternalApp, process.BaseTitle);
 				view.IsOverlayEnabled = this._configuration.ShowThumbnailOverlays;
 				view.IsExcludedFromCycleGroup = this._configuration.CycleGroupExclusions.TryGetValue(process.Title, out bool isExcluded) && isExcluded;
 				// Title (and its indicator draw) was already set by the factory before we knew the restored exclusion state above.
@@ -1167,11 +1167,12 @@ namespace EveFPreview.Services
 					continue;
 				}
 
-				if (process.Title != view.Title) // update thumbnail title
+				if (process.Title != view.Title || process.BaseTitle != view.BaseTitle) // update thumbnail title
 				{
 					bool wasLoginClient = view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE;
 
 					viewsRemoved.Add(view.Title);
+					view.BaseTitle = process.BaseTitle;
 					view.Title = process.Title;
 					viewsAdded.Add(view.Title);
 

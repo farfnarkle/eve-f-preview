@@ -167,6 +167,8 @@ namespace EveFPreview.View
 
 		public IntPtr Id { get; set; }
 
+		public string BaseTitle { get; set; }
+
 		public bool IsExternalApp { get; set; }
 
 		/// <summary>This thumbnail window's own HWND.</summary>

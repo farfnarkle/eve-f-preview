@@ -18,6 +18,12 @@ namespace EveFPreview.Services
 		private readonly IDictionary<IntPtr, IProcessInfo> _processCache;
 		// Process id -> process name, for every process that currently has a main window.
 		private readonly Dictionary<uint, string> _processNames = new Dictionary<uint, string>();
+		// Process id -> start time ticks (UTC), queried once for monitored processes so
+		// duplicate-title slots are assigned in deterministic launch order on startup.
+		private readonly Dictionary<uint, long> _processCreationTimes = new Dictionary<uint, long>();
+		// Window handle -> stable (BaseTitle, Slot) assignment where Slot >= 1.
+		// Slot 1 keeps BaseTitle unchanged; Slot >= 2 formats as "{BaseTitle} #{Slot}".
+		private readonly Dictionary<IntPtr, (string BaseTitle, int Slot)> _windowSlots = new Dictionary<IntPtr, (string BaseTitle, int Slot)>();
 		private IProcessInfo _currentProcessInfo;
 		private readonly IThumbnailConfiguration _configuration;
 		#endregion
@@ -67,7 +73,9 @@ namespace EveFPreview.Services
 			updatedProcesses = new List<IProcessInfo>(16);
 			removedProcesses = new List<IProcessInfo>(16);
 
-			IList<IntPtr> knownProcesses = new List<IntPtr>(this._processCache.Keys);
+			var liveWindows = new List<(uint ProcessId, IntPtr Handle, string BaseTitle, bool IsExternalApp)>(16);
+			var liveHandles = new HashSet<IntPtr>();
+
 			foreach (KeyValuePair<uint, IntPtr> entry in this.FindMainWindows())
 			{
 				if (!this._processNames.TryGetValue(entry.Key, out string processName)
@@ -79,35 +87,130 @@ namespace EveFPreview.Services
 				IntPtr mainWindowHandle = entry.Value;
 				// An added app goes by its executable name: its window title changes with whatever it
 				// shows, and every per-client setting (position, cycle group, ...) is keyed by title.
-				string mainWindowTitle = app != null ? app.Executable : ProcessMonitor.GetWindowTitle(mainWindowHandle).Replace("—", "-");
-				this._processCache.TryGetValue(mainWindowHandle, out IProcessInfo cached);
+				string baseTitle = app != null ? app.Executable : ProcessMonitor.GetWindowTitle(mainWindowHandle).Replace("—", "-");
+				liveWindows.Add((entry.Key, mainWindowHandle, baseTitle, app != null));
+				liveHandles.Add(mainWindowHandle);
+			}
+
+			// Remove closed windows first so their disambiguation slots are freed before assigning
+			// slots to any windows opened in the same tick.
+			var closedHandles = new List<IntPtr>();
+			foreach (IntPtr handle in this._processCache.Keys)
+			{
+				if (!liveHandles.Contains(handle))
+				{
+					closedHandles.Add(handle);
+				}
+			}
+
+			foreach (IntPtr handle in closedHandles)
+			{
+				removedProcesses.Add(this._processCache[handle]);
+				this._processCache.Remove(handle);
+				this._windowSlots.Remove(handle);
+			}
+
+			// Release slots for any live window whose base title changed (e.g. EVE login -> character).
+			var needsSlot = new List<(uint ProcessId, IntPtr Handle, string BaseTitle, bool IsExternalApp)>();
+			foreach (var window in liveWindows)
+			{
+				if (this._windowSlots.TryGetValue(window.Handle, out var existingSlot))
+				{
+					if (!ProcessMonitor.ShouldDisambiguateTitle(window.BaseTitle)
+						|| !string.Equals(existingSlot.BaseTitle, window.BaseTitle, StringComparison.OrdinalIgnoreCase))
+					{
+						this._windowSlots.Remove(window.Handle);
+					}
+				}
+
+				if (ProcessMonitor.ShouldDisambiguateTitle(window.BaseTitle)
+					&& !this._windowSlots.ContainsKey(window.Handle))
+				{
+					needsSlot.Add(window);
+				}
+			}
+
+			// Assign stable lowest-free slots in deterministic launch order so multiple instances
+			// sharing a title (e.g. multiple WoW clients) never collide in layout/settings maps.
+			if (needsSlot.Count > 0)
+			{
+				needsSlot.Sort((a, b) =>
+				{
+					long timeA = this._processCreationTimes.TryGetValue(a.ProcessId, out long ta) ? ta : long.MaxValue;
+					long timeB = this._processCreationTimes.TryGetValue(b.ProcessId, out long tb) ? tb : long.MaxValue;
+					int cmp = timeA.CompareTo(timeB);
+					if (cmp != 0)
+					{
+						return cmp;
+					}
+
+					cmp = a.ProcessId.CompareTo(b.ProcessId);
+					return cmp != 0 ? cmp : a.Handle.ToInt64().CompareTo(b.Handle.ToInt64());
+				});
+
+				foreach (var window in needsSlot)
+				{
+					int slot = this.AllocateSlot(window.BaseTitle);
+					this._windowSlots[window.Handle] = (window.BaseTitle, slot);
+				}
+			}
+
+			foreach (var window in liveWindows)
+			{
+				string effectiveTitle = this.FormatEffectiveTitle(window.Handle, window.BaseTitle);
+				this._processCache.TryGetValue(window.Handle, out IProcessInfo cached);
 
 				if (cached == null)
 				{
-					// This is a new process in the list
-					var info = new ProcessInfo(mainWindowHandle, mainWindowTitle, app != null);
-					this._processCache.Add(mainWindowHandle, info);
+					var info = new ProcessInfo(window.Handle, effectiveTitle, window.IsExternalApp, window.BaseTitle);
+					this._processCache.Add(window.Handle, info);
 					addedProcesses.Add(info);
 				}
-				else
+				else if (cached.Title != effectiveTitle || cached.BaseTitle != window.BaseTitle)
 				{
-					// This is an already known process
-					if (cached.Title != mainWindowTitle)
-					{
-						var info = new ProcessInfo(mainWindowHandle, mainWindowTitle, app != null);
-						this._processCache[mainWindowHandle] = info;
-						updatedProcesses.Add(info);
-					}
+					var info = new ProcessInfo(window.Handle, effectiveTitle, window.IsExternalApp, window.BaseTitle);
+					this._processCache[window.Handle] = info;
+					updatedProcesses.Add(info);
+				}
+			}
+		}
 
-					knownProcesses.Remove(mainWindowHandle);
+		private static bool ShouldDisambiguateTitle(string baseTitle)
+		{
+			// EVE login screens intentionally keep their shared "EVE" title so login-screen
+			// hiding, unmanaged placement, and login-screen cycling continue to work.
+			return !string.IsNullOrEmpty(baseTitle)
+				&& !string.Equals(baseTitle, EveClient.LoginScreenTitle, StringComparison.Ordinal);
+		}
+
+		private int AllocateSlot(string baseTitle)
+		{
+			var usedSlots = new HashSet<int>();
+			foreach (var entry in this._windowSlots.Values)
+			{
+				if (string.Equals(entry.BaseTitle, baseTitle, StringComparison.OrdinalIgnoreCase))
+				{
+					usedSlots.Add(entry.Slot);
 				}
 			}
 
-			foreach (IntPtr index in knownProcesses)
+			int slot = 1;
+			while (usedSlots.Contains(slot))
 			{
-				removedProcesses.Add(this._processCache[index]);
-				this._processCache.Remove(index);
+				slot++;
 			}
+
+			return slot;
+		}
+
+		private string FormatEffectiveTitle(IntPtr handle, string baseTitle)
+		{
+			if (this._windowSlots.TryGetValue(handle, out var assigned) && assigned.Slot > 1)
+			{
+				return $"{baseTitle} #{assigned.Slot}";
+			}
+
+			return baseTitle;
 		}
 
 		/// <summary>
@@ -151,9 +254,23 @@ namespace EveFPreview.Services
 				{
 					using (process)
 					{
-						if (mainWindows.ContainsKey((uint)process.Id))
+						uint pid = (uint)process.Id;
+						if (mainWindows.ContainsKey(pid))
 						{
-							this._processNames[(uint)process.Id] = process.ProcessName;
+							string name = process.ProcessName;
+							this._processNames[pid] = name;
+
+							if (!this._processCreationTimes.ContainsKey(pid) && this.IsMonitoredProcess(name, out _))
+							{
+								try
+								{
+									this._processCreationTimes[pid] = process.StartTime.ToUniversalTime().Ticks;
+								}
+								catch
+								{
+									this._processCreationTimes[pid] = long.MaxValue;
+								}
+							}
 						}
 					}
 				}
@@ -173,6 +290,7 @@ namespace EveFPreview.Services
 				foreach (uint processId in gone)
 				{
 					this._processNames.Remove(processId);
+					this._processCreationTimes.Remove(processId);
 				}
 			}
 
