@@ -15,7 +15,7 @@ namespace EveFPreview.View
 			this._enableWineCompatibilityMode = configuration.EnableWineCompatibilityMode;
 		}
 
-		public IThumbnailView Create(IntPtr id, string title, Size size, bool isExternalApp = false, string baseTitle = null)
+		public IThumbnailView Create(IntPtr id, string title, Size size, bool isExternalApp = false, string baseTitle = null, bool isEveClient = false)
 		{
 			IThumbnailView view = this._enableWineCompatibilityMode
 				? (IThumbnailView)this._controller.Create<StaticThumbnailView>()
@@ -24,6 +24,7 @@ namespace EveFPreview.View
 			view.Id = id;
 			// Before Title: setting the title applies the portrait setting, which apps never use.
 			view.IsExternalApp = isExternalApp;
+			view.IsEveClient = isEveClient;
 			view.BaseTitle = baseTitle ?? title;
 			view.Title = title;
 			view.ThumbnailSize = size;

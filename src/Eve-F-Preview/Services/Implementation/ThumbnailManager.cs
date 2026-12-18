@@ -608,6 +608,11 @@ namespace EveFPreview.Services
 		/// </summary>
 		private bool IsForegroundATrackedEveClientWindow()
 		{
+			return this.IsForegroundATrackedClientWindow(eveClientsOnly: false);
+		}
+
+		private bool IsForegroundATrackedClientWindow(bool eveClientsOnly)
+		{
 			IntPtr foreground = this._windowManager.GetForegroundWindowHandle();
 			if (foreground == IntPtr.Zero)
 			{
@@ -615,20 +620,20 @@ namespace EveFPreview.Services
 			}
 
 			// Treat EVE clients and their thumbnail/overlay windows as "in focus" for cycle hotkeys.
-			if (this.IsClientWindowActive(foreground) || this.IsMainWindowActive(foreground))
+			if (this.IsClientWindowActive(foreground, eveClientsOnly) || this.IsMainWindowActive(foreground))
 			{
 				return true;
 			}
 
 			IntPtr root = User32NativeMethods.GetAncestor(foreground, User32NativeMethods.GA_ROOT);
-			if (root != IntPtr.Zero && (this.IsClientWindowActive(root) || this.IsMainWindowActive(root)))
+			if (root != IntPtr.Zero && (this.IsClientWindowActive(root, eveClientsOnly) || this.IsMainWindowActive(root)))
 			{
 				return true;
 			}
 
 			for (IntPtr h = foreground; h != IntPtr.Zero; h = User32NativeMethods.GetParent(h))
 			{
-				if (this.IsClientWindowActive(h) || this.IsMainWindowActive(h))
+				if (this.IsClientWindowActive(h, eveClientsOnly) || this.IsMainWindowActive(h))
 				{
 					return true;
 				}
@@ -1048,7 +1053,9 @@ namespace EveFPreview.Services
 					.ToList())
 				.ToList();
 
-			this._characterIndicatorManager.UpdateLayout(indicatorRows, this.IsForegroundATrackedEveClientWindow());
+			this._characterIndicatorManager.UpdateLayout(
+				indicatorRows,
+				this.IsForegroundATrackedClientWindow(eveClientsOnly: this._configuration.CharacterIndicatorOnlyWhenEveActive));
 		}
 
 		private async void AutoSettingsSyncDelayTimer_Tick(object sender, EventArgs e)
@@ -1111,7 +1118,7 @@ namespace EveFPreview.Services
 					? perClientSize
 					: this._configuration.ThumbnailSize;
 
-				IThumbnailView view = this._thumbnailViewFactory.Create(process.Handle, process.Title, initialSize, process.IsExternalApp, process.BaseTitle);
+				IThumbnailView view = this._thumbnailViewFactory.Create(process.Handle, process.Title, initialSize, process.IsExternalApp, process.BaseTitle, process.IsEveClient);
 				view.IsOverlayEnabled = this._configuration.ShowThumbnailOverlays;
 				view.IsExcludedFromCycleGroup = this._configuration.CycleGroupExclusions.TryGetValue(process.Title, out bool isExcluded) && isExcluded;
 				// Title (and its indicator draw) was already set by the factory before we knew the restored exclusion state above.
@@ -1916,8 +1923,8 @@ namespace EveFPreview.Services
 			return false;
 		}
 
-		// Checks whether currently active window belongs to an EVE client or its thumbnail
-		private bool IsClientWindowActive(IntPtr windowHandle)
+		// Checks whether currently active window belongs to a tracked client or its thumbnail
+		private bool IsClientWindowActive(IntPtr windowHandle, bool eveClientsOnly = false)
 		{
 			if (windowHandle == IntPtr.Zero)
 			{
@@ -1927,6 +1934,11 @@ namespace EveFPreview.Services
 			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
 			{
 				IThumbnailView view = entry.Value;
+
+				if (eveClientsOnly && !view.IsEveClient)
+				{
+					continue;
+				}
 
 				if (view.IsKnownHandle(windowHandle))
 				{

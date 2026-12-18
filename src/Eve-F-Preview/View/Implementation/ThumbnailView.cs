@@ -171,6 +171,8 @@ namespace EveFPreview.View
 
 		public bool IsExternalApp { get; set; }
 
+		public bool IsEveClient { get; set; }
+
 		/// <summary>This thumbnail window's own HWND.</summary>
 		protected IntPtr Handle => this._handle;
 

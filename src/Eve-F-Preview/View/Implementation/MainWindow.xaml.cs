@@ -660,6 +660,12 @@ namespace EveFPreview.View
 			set => this.EnableCharacterIndicatorClickToActivateCheckBox.IsChecked = value;
 		}
 
+		public bool CharacterIndicatorOnlyWhenEveActive
+		{
+			get => this.CharacterIndicatorOnlyWhenEveActiveCheckBox.IsChecked == true;
+			set => this.CharacterIndicatorOnlyWhenEveActiveCheckBox.IsChecked = value;
+		}
+
 		public DrawingSize ThumbnailSize
 		{
 			get => new DrawingSize((int)this.ThumbnailsWidthNumericEdit.Value, (int)this.ThumbnailsHeightNumericEdit.Value);
@@ -994,6 +1000,7 @@ namespace EveFPreview.View
 			bool indicator = this.EnableCharacterIndicatorCheckBox.IsChecked == true;
 			this.IndicatorLockRow.IsEnabled = indicator;
 			this.IndicatorClickRow.IsEnabled = indicator;
+			this.IndicatorEveOnlyRow.IsEnabled = indicator;
 			bool labels = this.ShowThumbnailOverlaysCheckBox.IsChecked == true;
 			this.LabelFontRow.IsEnabled = labels;
 			this.LabelColorRow.IsEnabled = labels;

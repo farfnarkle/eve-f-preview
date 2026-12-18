@@ -37,5 +37,6 @@ namespace EveFPreview.View
 		public const string CharacterIndicator = "Show a small always-on-top grid mirroring the thumbnail layout, with the active client's square highlighted gold. Drag it to reposition.";
 		public const string LockCharacterIndicator = "Prevent dragging the character indicator to a new position.";
 		public const string ClickToActivateCharacterIndicator = "Click a square in the character indicator to activate that client, the same as clicking its thumbnail.";
+		public const string CharacterIndicatorOnlyWhenEveActive = "Hide the character indicator while non-EVE apps or games (such as WoW) are active, showing it only when an EVE client is in focus.";
 	}
 }

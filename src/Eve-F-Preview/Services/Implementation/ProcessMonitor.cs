@@ -73,7 +73,7 @@ namespace EveFPreview.Services
 			updatedProcesses = new List<IProcessInfo>(16);
 			removedProcesses = new List<IProcessInfo>(16);
 
-			var liveWindows = new List<(uint ProcessId, IntPtr Handle, string BaseTitle, bool IsExternalApp)>(16);
+			var liveWindows = new List<(uint ProcessId, IntPtr Handle, string BaseTitle, bool IsExternalApp, bool IsEveClient)>(16);
 			var liveHandles = new HashSet<IntPtr>();
 
 			foreach (KeyValuePair<uint, IntPtr> entry in this.FindMainWindows())
@@ -88,7 +88,8 @@ namespace EveFPreview.Services
 				// An added app goes by its executable name: its window title changes with whatever it
 				// shows, and every per-client setting (position, cycle group, ...) is keyed by title.
 				string baseTitle = app != null ? app.Executable : ProcessMonitor.GetWindowTitle(mainWindowHandle).Replace("—", "-");
-				liveWindows.Add((entry.Key, mainWindowHandle, baseTitle, app != null));
+				bool isEveClient = string.Equals(processName, EveOnlineClientProcessName, StringComparison.OrdinalIgnoreCase);
+				liveWindows.Add((entry.Key, mainWindowHandle, baseTitle, app != null, isEveClient));
 				liveHandles.Add(mainWindowHandle);
 			}
 
@@ -111,7 +112,7 @@ namespace EveFPreview.Services
 			}
 
 			// Release slots for any live window whose base title changed (e.g. EVE login -> character).
-			var needsSlot = new List<(uint ProcessId, IntPtr Handle, string BaseTitle, bool IsExternalApp)>();
+			var needsSlot = new List<(uint ProcessId, IntPtr Handle, string BaseTitle, bool IsExternalApp, bool IsEveClient)>();
 			foreach (var window in liveWindows)
 			{
 				if (this._windowSlots.TryGetValue(window.Handle, out var existingSlot))
@@ -162,13 +163,13 @@ namespace EveFPreview.Services
 
 				if (cached == null)
 				{
-					var info = new ProcessInfo(window.Handle, effectiveTitle, window.IsExternalApp, window.BaseTitle);
+					var info = new ProcessInfo(window.Handle, effectiveTitle, window.IsExternalApp, window.BaseTitle, window.IsEveClient);
 					this._processCache.Add(window.Handle, info);
 					addedProcesses.Add(info);
 				}
 				else if (cached.Title != effectiveTitle || cached.BaseTitle != window.BaseTitle)
 				{
-					var info = new ProcessInfo(window.Handle, effectiveTitle, window.IsExternalApp, window.BaseTitle);
+					var info = new ProcessInfo(window.Handle, effectiveTitle, window.IsExternalApp, window.BaseTitle, window.IsEveClient);
 					this._processCache[window.Handle] = info;
 					updatedProcesses.Add(info);
 				}

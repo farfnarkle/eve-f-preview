@@ -273,6 +273,9 @@
 							<controls:SettingRow x:Name="IndicatorClickRow" Title="Click a square to switch clients" Description="{x:Static local:SettingsHelpText.ClickToActivateCharacterIndicator}" IsSubSetting="True">
 								<CheckBox x:Name="EnableCharacterIndicatorClickToActivateCheckBox" Style="{StaticResource ToggleSwitch}" Checked="OptionChanged_Handler" Unchecked="OptionChanged_Handler" />
 							</controls:SettingRow>
+							<controls:SettingRow x:Name="IndicatorEveOnlyRow" Title="Only show when an EVE client is active" Description="{x:Static local:SettingsHelpText.CharacterIndicatorOnlyWhenEveActive}" IsSubSetting="True">
+								<CheckBox x:Name="CharacterIndicatorOnlyWhenEveActiveCheckBox" Style="{StaticResource ToggleSwitch}" Checked="OptionChanged_Handler" Unchecked="OptionChanged_Handler" />
+							</controls:SettingRow>
 						</controls:CardStack>
 					</Border>
 				</StackPanel>

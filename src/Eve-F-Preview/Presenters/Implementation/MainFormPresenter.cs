@@ -245,6 +245,7 @@ namespace EveFPreview.Presenters
 			this.View.EnableCharacterIndicator = this._configuration.EnableCharacterIndicator;
 			this.View.LockCharacterIndicatorLocation = this._configuration.LockCharacterIndicatorLocation;
 			this.View.EnableCharacterIndicatorClickToActivate = this._configuration.EnableCharacterIndicatorClickToActivate;
+			this.View.CharacterIndicatorOnlyWhenEveActive = this._configuration.CharacterIndicatorOnlyWhenEveActive;
 
 			this.View.SetThumbnailSizeLimitations(this._configuration.ThumbnailMinimumSize, this._configuration.ThumbnailMaximumSize);
 			this.View.ThumbnailSize = this._configuration.ThumbnailSize;
@@ -375,6 +376,7 @@ namespace EveFPreview.Presenters
 			this._configuration.EnableCharacterIndicator = this.View.EnableCharacterIndicator;
 			this._configuration.LockCharacterIndicatorLocation = this.View.LockCharacterIndicatorLocation;
 			this._configuration.EnableCharacterIndicatorClickToActivate = this.View.EnableCharacterIndicatorClickToActivate;
+			this._configuration.CharacterIndicatorOnlyWhenEveActive = this.View.CharacterIndicatorOnlyWhenEveActive;
 
 			if (this._configuration.PreventPreviews != this.View.PreventPreviews)
 			{

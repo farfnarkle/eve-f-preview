@@ -147,6 +147,8 @@ namespace EveFPreview.Configuration
 		bool LockCharacterIndicatorLocation { get; set; }
 		/// <summary>Clicking a square in the character indicator activates that client, the same as clicking its thumbnail.</summary>
 		bool EnableCharacterIndicatorClickToActivate { get; set; }
+		/// <summary>Hide the character indicator while non-EVE apps/games are active, showing it only when an EVE client is focused.</summary>
+		bool CharacterIndicatorOnlyWhenEveActive { get; set; }
 
 		Point NewPreviewSpawnLocation { get; set; }
 		bool NewPreviewAutoTile { get; set; }

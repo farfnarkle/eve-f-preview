@@ -17,6 +17,9 @@ namespace EveFPreview.View
 		/// <summary>A non-EVE program added on the Other apps page: no portraits, and EVE-only window handling is skipped.</summary>
 		bool IsExternalApp { get; set; }
 
+		/// <summary>True when this thumbnail tracks an EVE Online client process (exefile.exe).</summary>
+		bool IsEveClient { get; set; }
+
 		bool IsActive { get; set; }
 		Point ThumbnailLocation { get; set; }
 		Size ThumbnailSize { get; set; }
