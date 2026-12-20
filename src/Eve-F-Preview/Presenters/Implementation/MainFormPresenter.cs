@@ -242,6 +242,7 @@ namespace EveFPreview.Presenters
 			this.View.EnableAccountBasedThumbnailPositioning = this._configuration.EnableAccountBasedThumbnailPositioning;
 			this.View.EnableAutoSettingsSync = this._configuration.EnableAutoSettingsSync;
 			this.View.EnablePerClientThumbnailLayouts = this._configuration.EnablePerClientThumbnailLayouts;
+			this.View.ReserveThumbnailStrip = this._configuration.ReserveThumbnailStrip;
 			this.View.EnableCharacterIndicator = this._configuration.EnableCharacterIndicator;
 			this.View.LockCharacterIndicatorLocation = this._configuration.LockCharacterIndicatorLocation;
 			this.View.EnableCharacterIndicatorClickToActivate = this._configuration.EnableCharacterIndicatorClickToActivate;
@@ -377,6 +378,7 @@ namespace EveFPreview.Presenters
 			this._configuration.LockCharacterIndicatorLocation = this.View.LockCharacterIndicatorLocation;
 			this._configuration.EnableCharacterIndicatorClickToActivate = this.View.EnableCharacterIndicatorClickToActivate;
 			this._configuration.CharacterIndicatorOnlyWhenEveActive = this.View.CharacterIndicatorOnlyWhenEveActive;
+			this._configuration.ReserveThumbnailStrip = this.View.ReserveThumbnailStrip;
 
 			if (this._configuration.PreventPreviews != this.View.PreventPreviews)
 			{

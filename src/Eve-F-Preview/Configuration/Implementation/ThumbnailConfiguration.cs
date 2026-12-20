@@ -172,6 +172,7 @@ namespace EveFPreview.Configuration.Implementation
 			this.LockCharacterIndicatorLocation = false;
 			this.EnableCharacterIndicatorClickToActivate = false;
 			this.CharacterIndicatorOnlyWhenEveActive = false;
+			this.ReserveThumbnailStrip = false;
 		}
 
 
@@ -413,6 +414,9 @@ namespace EveFPreview.Configuration.Implementation
 
 		[JsonProperty("CharacterIndicatorOnlyWhenEveActive")]
 		public bool CharacterIndicatorOnlyWhenEveActive { get; set; }
+
+		[JsonProperty("ReserveThumbnailStrip")]
+		public bool ReserveThumbnailStrip { get; set; }
 
 		[JsonProperty("PortraitThumbnailsDirectory")]
 		public string PortraitThumbnailsDirectory { get; set; }

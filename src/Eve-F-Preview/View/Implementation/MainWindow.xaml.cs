@@ -642,6 +642,12 @@ namespace EveFPreview.View
 			set => this.EnablePerClientThumbnailsLayoutsCheckBox.IsChecked = value;
 		}
 
+		public bool ReserveThumbnailStrip
+		{
+			get => this.ReserveThumbnailStripCheckBox.IsChecked == true;
+			set => this.ReserveThumbnailStripCheckBox.IsChecked = value;
+		}
+
 		public bool EnableCharacterIndicator
 		{
 			get => this.EnableCharacterIndicatorCheckBox.IsChecked == true;

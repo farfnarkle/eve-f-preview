@@ -258,6 +258,9 @@
 							<controls:SettingRow Title="Separate layout for each client" Description="{x:Static local:SettingsHelpText.UniqueLayout}">
 								<CheckBox x:Name="EnablePerClientThumbnailsLayoutsCheckBox" Style="{StaticResource ToggleSwitch}" Checked="OptionChanged_Handler" Unchecked="OptionChanged_Handler" />
 							</controls:SettingRow>
+							<controls:SettingRow Title="Reserve screen space for thumbnails" Description="{x:Static local:SettingsHelpText.ReserveThumbnailStrip}">
+								<CheckBox x:Name="ReserveThumbnailStripCheckBox" Style="{StaticResource ToggleSwitch}" Checked="OptionChanged_Handler" Unchecked="OptionChanged_Handler" />
+							</controls:SettingRow>
 						</controls:CardStack>
 					</Border>
 

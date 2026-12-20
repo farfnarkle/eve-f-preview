@@ -78,6 +78,7 @@ namespace EveFPreview.Services
 		private readonly HashSet<IntPtr> _metadataReadsInFlight = new HashSet<IntPtr>();
 		private DispatcherTimer _autoSettingsSyncDelayTimer;
 		private readonly DispatcherTimer _clickThroughPollTimer;
+		private readonly ThumbnailDockBar _dockBar = new ThumbnailDockBar();
 		private const int AUTO_SETTINGS_SYNC_STARTUP_DELAY_MS = 2000;
 		private const int CLICK_THROUGH_POLL_PERIOD_MS = 50;
 		#endregion
@@ -1007,6 +1008,7 @@ namespace EveFPreview.Services
 			this.UnregisterCycleHotkeysForced();
 			this.DetachForegroundChangeHook();
 			this._characterIndicatorManager.Stop();
+			this._dockBar.Dispose();
 		}
 
 		private void ThumbnailUpdateTimerTick(object sender, EventArgs e)
@@ -1459,11 +1461,23 @@ namespace EveFPreview.Services
 			}
 
 			this.EnableViewEvents();
+			this.UpdateThumbnailDockBar();
+		}
+
+		private void UpdateThumbnailDockBar()
+		{
+			if (this._thumbnailDragHandle != IntPtr.Zero || this._isHoverEffectActive)
+			{
+				return;
+			}
+
+			this._dockBar.Update(this._thumbnailViews.Values, this._configuration.ReserveThumbnailStrip);
 		}
 
 		private void UpdateSystemName(IThumbnailView view)
 		{
 			if (this._configuration.ShowSystemNameOnThumbnail
+				&& view.IsEveClient
 				&& view.Title != DEFAULT_CLIENT_TITLE)
 			{
 				this._configuration.TryGetCharacterId(view.Title, out long characterId);
@@ -1859,6 +1873,7 @@ namespace EveFPreview.Services
 			if (this._thumbnailDragHandle == thumbnailId)
 			{
 				this._thumbnailDragHandle = IntPtr.Zero;
+				this.UpdateThumbnailDockBar();
 			}
 		}
 

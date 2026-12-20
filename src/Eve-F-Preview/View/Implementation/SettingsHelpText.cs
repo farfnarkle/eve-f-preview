@@ -38,5 +38,6 @@ namespace EveFPreview.View
 		public const string LockCharacterIndicator = "Prevent dragging the character indicator to a new position.";
 		public const string ClickToActivateCharacterIndicator = "Click a square in the character indicator to activate that client, the same as clicking its thumbnail.";
 		public const string CharacterIndicatorOnlyWhenEveActive = "Hide the character indicator while non-EVE apps or games (such as WoW) are active, showing it only when an EVE client is in focus.";
+		public const string ReserveThumbnailStrip = "Reserve the monitor edge strip occupied by your thumbnails so maximizing or snapping other apps (like Discord) fills the remaining screen space right up to them. Adjusts automatically as thumbnail columns change.";
 	}
 }

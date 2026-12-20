@@ -150,6 +150,9 @@ namespace EveFPreview.Configuration
 		/// <summary>Hide the character indicator while non-EVE apps/games are active, showing it only when an EVE client is focused.</summary>
 		bool CharacterIndicatorOnlyWhenEveActive { get; set; }
 
+		/// <summary>Reserve the monitor edge strip occupied by docked thumbnails via Windows AppBar so maximized/snapped windows fill the remaining space.</summary>
+		bool ReserveThumbnailStrip { get; set; }
+
 		Point NewPreviewSpawnLocation { get; set; }
 		bool NewPreviewAutoTile { get; set; }
 

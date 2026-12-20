@@ -44,6 +44,7 @@ namespace EveFPreview.View
 		bool LockCharacterIndicatorLocation { get; set; }
 		bool EnableCharacterIndicatorClickToActivate { get; set; }
 		bool CharacterIndicatorOnlyWhenEveActive { get; set; }
+		bool ReserveThumbnailStrip { get; set; }
 
 		void SetAutoSettingsSyncStatus(bool success, string message);
 

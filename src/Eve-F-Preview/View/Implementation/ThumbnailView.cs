@@ -468,7 +468,7 @@ namespace EveFPreview.View
 		public void SetSystemName(string systemName)
 		{
 			string normalized = string.IsNullOrWhiteSpace(systemName) ? null : systemName.Trim();
-			bool showSystem = this._config.ShowSystemNameOnThumbnail;
+			bool showSystem = this._config.ShowSystemNameOnThumbnail && this.IsEveClient;
 			if (string.Equals(this._overlaySystemName, normalized, StringComparison.Ordinal)
 				&& showSystem == this._lastShowSystemNameOnThumbnail)
 			{
@@ -482,7 +482,7 @@ namespace EveFPreview.View
 		private void RefreshOverlayIdentityLabel()
 		{
 			string label = this._overlayCharacterName ?? string.Empty;
-			this._lastShowSystemNameOnThumbnail = this._config.ShowSystemNameOnThumbnail;
+			this._lastShowSystemNameOnThumbnail = this._config.ShowSystemNameOnThumbnail && this.IsEveClient;
 			if (this._lastShowSystemNameOnThumbnail)
 			{
 				string systemLabel = string.IsNullOrEmpty(this._overlaySystemName)
